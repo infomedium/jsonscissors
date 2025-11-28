@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About — JSON Scissors</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #071120; background: #f7f9fb; margin: 0; padding: 24px; }
+    header { margin-bottom: 18px }
+    h1 { margin: 0 0 6px 0; font-size: 22px }
+    h2 { margin-top: 18px }
+    .meta { color: #4b5563 }
+    pre { background: #fff; border: 1px solid #e6eef6; padding: 12px; overflow:auto }
+    pre { position: relative; }
+    .code-copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #0b9bd7;
+      color: #042;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .code-copy-btn.copied { background: #06a; color: #fff; }
+    .attributions { font-size: 14px }
+    footer { margin-top: 28px; color:#6b7280 }
+    a { color: #0b9bd7 }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JSON Scissors</h1>
+    <div class="meta">Version: 0.1.0</div>
+  </header>
+
+  <section>
+    <h2>Overview</h2>
+    <p>
+      JSON Scissors is a lightweight web application for editing and transforming JSON documents.
+    </p>
+    <p>
+
+    </p>
+  </section>
+
+  <section>
+    <h2>Example: Split</h2>
+    <p>This example demonstrates a split operation that takes an array of objects and outputs the same array with only a chosen subset of attributes preserved.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;align-items:start">
+      <div>
+        <h4>Input JSON</h4>
+        <pre><code>[
+  {
+    "id": 1,
+    "name": "Widget",
+    "price": 9.99,
+    "stock": 10
+  },
+  {
+    "id": 2,
+    "name": "Gadget",
+    "price": 19.99,
+    "stock": 5
+  }
+]</code></pre>
+      </div>
+
+      <div>
+        <h4>Operation Configuration</h4>
+        <pre><code>{
+  "split_strategy": {
+    "attribute_filtering": [
+      {
+        "include_attributes": ["$..id"],
+        "exclude_attributes": [],
+        "invert_selection": false
+      }
+    ],
+    "complementary_output": {
+      "enabled": false
+    }
+  }
+}</code>
+</pre>
+          <p class="meta">The configuration tells the operation which attributes to keep for each object. The attribute selectors accept <strong>JSONPath</strong> expressions (for example <code>$.users[*].marks</code> or <code>$..id</code>); the plugin resolves these expressions against the input document to select values.</p>
+          <p class="meta">JSONPath Online Evaluator: <a href="https://jsonpath.com/" target="_blank" rel="noopener">https://jsonpath.com/</a></p>
+      </div>
+
+      <div>
+        <h4>Output JSON</h4>
+        <pre><code>[
+  {
+    "id": 1
+  },
+  {
+    "id": 2
+  }
+]</code></pre>
+      </div>
+    </div>
+
+    <p class="meta">To reproduce: paste the <em>Input JSON</em> into the left editor, select an operation that supports attribute selection, supply the JSON configuration shown, and click <strong>Run</strong>.</p>
+  </section>
+
+  <section>
+    <h2>How to use</h2>
+    <ol>
+      <li>Paste your JSON in <b>left editor</b> OR choose a sample from the <strong>Sample</strong> dropdown to load example documents.</li>
+      <li>Select an <strong>Operation</strong> from the dropdown — operations are transformation plugins that run in your browser.</li>
+      <li>If the chosen operation has options, click the gear icon to configure them.</li>
+      <li>Click <strong>Run</strong> to apply the operation; the transformed output appears in the <b>right editor</b>. You can copy, download, or replace the original JSON as needed.</li>
+    </ol>
+
+    
+  </section>
+
+  <section>
+    <h2>Privacy & data handling</h2>
+    <p>
+      By design, JSON Scissors performs editing and transformations in your browser. The hosted service serves the application files; it does not automatically collect or send the JSON you edit to the server.
+    </p>
+  </section>
+
+  <section class="attributions">
+    <h2>Attributions</h2>
+
+    <h3>Ace code editor</h3>
+    <p>
+      The in-browser code editor used for the JSON editors is <strong>Ace</strong> (Ajax.org). Ace provides the editing surface, syntax highlighting, and editor conveniences.
+      Ace is open-source and distributed under a BSD-style license. For details, visit the Ace project site: <a href="https://ace.c9.io/">https://ace.c9.io/</a>
+    </p>
+
+    <h3>Other third-party components used in the hosted app</h3>
+    <ul>
+      <li><strong>CDNJS / Ace</strong> — Ace is loaded from CDN for editor functionality.</li>
+      <li><strong>Google Fonts (Roboto)</strong> — used for the app's UI typography.</li>
+    </ul>
+
+    <h3>Developer tools (for transparency)</h3>
+    <p>
+      The team uses standard build tools to assemble and optimize the hosted application (for example, webpack and related build plugins). These tools are development dependencies used by the operators and do not run in your browser when you use the hosted service.
+    </p>
+  </section>
+
+  <footer>
+  </footer>
+
+  <script>
+    (function(){
+      function copyText(text){
+        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function(resolve, reject){
+          try{
+            var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            if (ok) resolve(); else reject(new Error('copy failed'));
+          }catch(e){ reject(e); }
+        });
+      }
+
+      document.querySelectorAll('pre > code').forEach(function(codeEl){
+        var pre = codeEl.parentNode;
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'code-copy-btn'; btn.textContent = 'Copy';
+        btn.addEventListener('click', function(){
+          copyText(codeEl.textContent).then(function(){
+            btn.textContent = 'Copied!'; btn.classList.add('copied');
+            setTimeout(function(){ btn.textContent='Copy'; btn.classList.remove('copied'); }, 1500);
+          }).catch(function(){
+            btn.textContent = 'Copy';
+          });
+        });
+        pre.appendChild(btn);
+      });
+    })();
+  </script>
+</body>
+</html>
